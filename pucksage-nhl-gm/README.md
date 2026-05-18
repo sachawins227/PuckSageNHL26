@@ -1,20 +1,25 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# PuckSage NHL 26 GM
 
-# Run and deploy your AI Studio app
+A roster analyzer for NHL 26 Franchise Mode. Scan your team, get a deterministic strategic report (grade, tier, chemistry, weaknesses, trade targets, and tactical guidance) — all from a bundled database of ~830 NHL 26 players. No API keys, no network calls, no rate limits.
 
-This contains everything you need to run your app locally.
+## What it does
 
-View your app in AI Studio: https://ai.studio/apps/53927500-c48a-446e-9ecc-3f5a3b54438a
+- **Search & add players** from the local NHL 26 database (all 32 teams).
+- **Manual override** for prospects or call-ups not in the database.
+- **Strategic analysis** in milliseconds: overall grade, competitive tier, chemistry score, line/pair-aware weakness detection, and tailored trade targets pulled from the same database.
+- **Save/load** multiple franchise rosters via `localStorage`.
 
-## Run Locally
+## Run locally
 
-**Prerequisites:**  Node.js
+Prerequisites: Node.js 18+
 
+```
+npm install
+npm run dev
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Open http://localhost:3000.
+
+## Editing player ratings
+
+All ratings live in `src/data/players.ts` as plain TypeScript objects. Adjust any player's `ovr`, `role`, `capHit`, or skill ratings in-place; the search and analysis pick up your changes on next reload.

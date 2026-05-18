@@ -7,7 +7,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Plus, LayoutDashboard, ScrollText, Users, Loader2, Trophy, Save, FolderOpen, Trash2, BrainCircuit } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Player, TeamAnalysis, SavedRoster } from "./types";
-import { analyzeRoster } from "./services/geminiService";
+import { analyzeRoster } from "./services/analysisService";
 import PlayerCard from "./components/PlayerCard";
 import RosterForm from "./components/RosterForm";
 import AnalysisDisplay from "./components/AnalysisDisplay";
@@ -92,12 +92,12 @@ export default function App() {
     setAnalysis(null);
   };
 
-  const runAnalysis = async () => {
+  const runAnalysis = () => {
     if (roster.length === 0) return;
     setIsLoading(true);
     setTab('analysis');
     try {
-      const result = await analyzeRoster(roster);
+      const result = analyzeRoster(roster);
       setAnalysis(result);
     } catch (error) {
       console.error("Analysis failed:", error);
@@ -339,9 +339,9 @@ export default function App() {
                     </section>
                   )}
 
-                  {/* AI Trigger Block */}
+                  {/* Analysis Trigger */}
                   <div className="pt-20 border-t border-slate-900 flex flex-col items-center">
-                    <button 
+                    <button
                       onClick={runAnalysis}
                       className="group relative px-12 py-5 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden transition-all hover:border-sky-500/50"
                     >
@@ -351,7 +351,7 @@ export default function App() {
                         <span className="font-black uppercase italic tracking-[0.2em] text-sm">Initiate Strategic Analysis</span>
                       </div>
                     </button>
-                    <p className="text-[10px] text-slate-600 font-bold uppercase mt-4 tracking-widest">Powered by Gemini Neural Scouting</p>
+                    <p className="text-[10px] text-slate-600 font-bold uppercase mt-4 tracking-widest">Local NHL 26 Scouting Engine • Zero Latency</p>
                   </div>
                 </>
               )}
@@ -370,8 +370,8 @@ export default function App() {
                     <BrainCircuit className="absolute inset-0 m-auto text-sky-500 animate-pulse" size={32} />
                   </div>
                   <div className="text-center">
-                    <p className="text-white font-black uppercase italic tracking-[0.3em] text-lg">Neural Mapping...</p>
-                    <p className="text-slate-500 text-xs font-bold uppercase mt-2">Correlating metadata with NHL game trends</p>
+                    <p className="text-white font-black uppercase italic tracking-[0.3em] text-lg">Scouting Report...</p>
+                    <p className="text-slate-500 text-xs font-bold uppercase mt-2">Computing top-six, top-4 D, and goaltending metrics</p>
                   </div>
                 </div>
               ) : analysis ? (
@@ -445,12 +445,12 @@ export default function App() {
       <footer className="fixed bottom-0 left-0 right-0 h-12 bg-slate-950/80 backdrop-blur-md border-t border-slate-800 px-8 flex items-center justify-between text-[10px] text-slate-600 font-mono z-30">
         <div className="flex gap-6 uppercase tracking-widest">
           <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> System Online</span>
-          <span className="hidden md:inline">Processing: NHL_META_V2</span>
+          <span className="hidden md:inline">NHL 26 Database • Offline Ready</span>
         </div>
         <div className="flex gap-4 font-black">
-          <span className="text-sky-500/50">SECURE_UPLINK</span>
+          <span className="text-sky-500/50">LOCAL_ENGINE</span>
           <span className="text-slate-800">|</span>
-          <span>© 2026 PUCKSAGE AI</span>
+          <span>© 2026 PUCKSAGE</span>
         </div>
       </footer>
     </div>

@@ -3,12 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from "react";
-import { Plus, X, Search, User, Sparkles, Loader2 } from "lucide-react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { Plus, X, Search, User } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Player, Position, PlayerRole } from "../types";
 import { PLAYER_DATABASE, PlayerTemplate } from "../data/players";
-import { fetchPlayerFromNHL } from "../services/geminiService";
 
 const POSITIONS: Position[] = ['C', 'LW', 'RW', 'LD', 'RD', 'G'];
 const ROLES: PlayerRole[] = [
@@ -32,52 +31,27 @@ export default function RosterForm({ onAdd, onClose }: RosterFormProps) {
   });
 
   const [search, setSearch] = useState("");
-  const [suggestions, setSuggestions] = useState<PlayerTemplate[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [isAiLoading, setIsAiLoading] = useState(false);
-  const [loadingMessage, setLoadingMessage] = useState("");
   const suggestionRef = useRef<HTMLDivElement>(null);
 
-  const LOADING_MESSAGES = [
-    "Contacting NHL Central Scouting...",
-    "Analyzing nhlratings.net metadata...",
-    "Calibrating performance metrics...",
-    "Retrieving latest season trajectory...",
-    "Finalizing attribute extraction..."
-  ];
-
-  const handleAiFetch = async () => {
-    if (!search || search.length < 3) return;
-    
-    setIsAiLoading(true);
-    let messageIndex = 0;
-    const interval = setInterval(() => {
-      setLoadingMessage(LOADING_MESSAGES[messageIndex % LOADING_MESSAGES.length]);
-      messageIndex++;
-    }, 1500);
-
-    try {
-      const player = await fetchPlayerFromNHL(search);
-      if (player) {
-        handleSelectPlayer(player);
-      }
-    } finally {
-      clearInterval(interval);
-      setIsAiLoading(false);
-      setLoadingMessage("");
-    }
-  };
-
-  useEffect(() => {
-    if (search.length > 1) {
-      const filtered = PLAYER_DATABASE.filter(p => 
-        p.name.toLowerCase().includes(search.toLowerCase()) ||
-        (p.team && p.team.toLowerCase().includes(search.toLowerCase()))
-      ).slice(0, 10);
-      setSuggestions(filtered);
-    } else {
-      setSuggestions([]);
-    }
+  const suggestions = useMemo<PlayerTemplate[]>(() => {
+    const q = search.toLowerCase().trim();
+    if (q.length < 2) return [];
+    const scored = PLAYER_DATABASE.map(p => {
+      const name = p.name.toLowerCase();
+      const team = p.team?.toLowerCase() ?? "";
+      let score = 0;
+      if (name.startsWith(q)) score = 100;
+      else if (name.includes(q)) score = 70;
+      else if (team.startsWith(q)) score = 40;
+      else if (team.includes(q)) score = 25;
+      return { p, score };
+    })
+      .filter(s => s.score > 0)
+      .sort((a, b) => b.score - a.score || b.p.ovr - a.p.ovr)
+      .slice(0, 12)
+      .map(s => s.p);
+    return scored;
   }, [search]);
 
   useEffect(() => {
@@ -104,7 +78,8 @@ export default function RosterForm({ onAdd, onClose }: RosterFormProps) {
       speed: p.speed,
       shooting: p.shooting,
       passing: p.passing,
-      defense: p.defense
+      defense: p.defense,
+      capHit: p.capHit,
     });
     setSearch(p.name);
     setShowSuggestions(false);
@@ -135,7 +110,7 @@ export default function RosterForm({ onAdd, onClose }: RosterFormProps) {
         </div>
 
         <div className="relative mb-6" ref={suggestionRef}>
-          <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Search Database</label>
+          <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Search NHL 26 Database</label>
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
             <input
@@ -147,51 +122,23 @@ export default function RosterForm({ onAdd, onClose }: RosterFormProps) {
                 setFormData(prev => ({ ...prev, name: e.target.value }));
               }}
               onFocus={() => setShowSuggestions(true)}
-              disabled={isAiLoading}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-11 pr-32 py-3 focus:outline-none focus:border-sky-500 transition-colors text-slate-100 placeholder:text-slate-700 disabled:opacity-50"
-              placeholder="Search NHL Ratings..."
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-11 pr-4 py-3 focus:outline-none focus:border-sky-500 transition-colors text-slate-100 placeholder:text-slate-700"
+              placeholder="Search by player or team..."
             />
-            <button
-              onClick={handleAiFetch}
-              disabled={isAiLoading || search.length < 3}
-              className="absolute right-2 top-1/2 -translate-y-1/2 h-9 px-3 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 rounded-lg text-[10px] font-black uppercase tracking-widest border border-sky-500/20 transition-all flex items-center gap-2 disabled:opacity-30"
-            >
-              {isAiLoading ? (
-                <Loader2 size={12} className="animate-spin" />
-              ) : (
-                <Sparkles size={12} />
-              )}
-              AI Sync
-            </button>
           </div>
 
-          <AnimatePresence>
-            {isAiLoading && (
-              <motion.div
-                initial={{ opacity: 0, y: -5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                className="mt-3 flex items-center gap-3 px-4 py-2 bg-sky-500/5 border border-sky-500/10 rounded-lg"
-              >
-                <Loader2 size={12} className="animate-spin text-sky-500" />
-                <span className="text-[10px] font-bold text-sky-400 uppercase tracking-widest animate-pulse">
-                  {loadingMessage}
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-          
           <AnimatePresence>
             {showSuggestions && suggestions.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="absolute z-10 w-full mt-2 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl overflow-hidden"
+                className="absolute z-10 w-full mt-2 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto"
               >
                 {suggestions.map((p, i) => (
                   <button
                     key={i}
+                    type="button"
                     onClick={() => handleSelectPlayer(p)}
                     className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-800 transition-colors text-left"
                   >

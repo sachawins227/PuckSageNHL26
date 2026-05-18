@@ -4,10 +4,9 @@
  */
 
 import { motion } from "motion/react";
-import { AlertCircle, ArrowUpRight, ShieldAlert, Sparkles, UserPlus, Loader2, Plus } from "lucide-react";
+import { AlertCircle, ArrowUpRight, ShieldAlert, Sparkles, UserPlus, Plus } from "lucide-react";
 import { TeamAnalysis, Player } from "../types";
-import { useState } from "react";
-import { fetchPlayerFromNHL } from "../services/geminiService";
+import { lookupPlayer } from "../services/analysisService";
 
 interface AnalysisDisplayProps {
   analysis: TeamAnalysis;
@@ -15,23 +14,11 @@ interface AnalysisDisplayProps {
 }
 
 export default function AnalysisDisplay({ analysis, onAddPlayer }: AnalysisDisplayProps) {
-  const [syncingPlayer, setSyncingPlayer] = useState<string | null>(null);
-
-  const handleSyncSuggestion = async (name: string) => {
-    setSyncingPlayer(name);
-    try {
-      const template = await fetchPlayerFromNHL(name);
-      if (template) {
-        const newPlayer: Player = {
-          ...template,
-          id: crypto.randomUUID(),
-        };
-        onAddPlayer(newPlayer);
-      }
-    } catch (error) {
-      console.error("Failed to sync player:", error);
-    } finally {
-      setSyncingPlayer(null);
+  const handleSyncSuggestion = (suggestion: string) => {
+    const name = suggestion.split(" (")[0].trim();
+    const template = lookupPlayer(name);
+    if (template) {
+      onAddPlayer({ ...template, id: crypto.randomUUID() });
     }
   };
 
@@ -101,9 +88,9 @@ export default function AnalysisDisplay({ analysis, onAddPlayer }: AnalysisDispl
             <h3 className="font-bold text-[10px] uppercase tracking-widest">Trade Block</h3>
           </div>
           <div className="space-y-6">
-            <SuggestionGroup title="Star Talent" players={analysis.tradeTargets?.stars} syncingPlayer={syncingPlayer} onSync={handleSyncSuggestion} />
-            <SuggestionGroup title="Depth / Bottom Six" players={analysis.tradeTargets?.depth} syncingPlayer={syncingPlayer} onSync={handleSyncSuggestion} />
-            <SuggestionGroup title="Role Specialists" players={analysis.tradeTargets?.rolePlayers} syncingPlayer={syncingPlayer} onSync={handleSyncSuggestion} />
+            <SuggestionGroup title="Star Talent" players={analysis.tradeTargets?.stars} onSync={handleSyncSuggestion} />
+            <SuggestionGroup title="Depth / Bottom Six" players={analysis.tradeTargets?.depth} onSync={handleSyncSuggestion} />
+            <SuggestionGroup title="Role Specialists" players={analysis.tradeTargets?.rolePlayers} onSync={handleSyncSuggestion} />
           </div>
         </div>
 
@@ -131,7 +118,7 @@ export default function AnalysisDisplay({ analysis, onAddPlayer }: AnalysisDispl
   );
 }
 
-function SuggestionGroup({ title, players, syncingPlayer, onSync }: { title: string; players?: string[]; syncingPlayer: string | null; onSync: (name: string) => void }) {
+function SuggestionGroup({ title, players, onSync }: { title: string; players?: string[]; onSync: (name: string) => void }) {
   if (!players || players.length === 0) return null;
   return (
     <div>
@@ -142,11 +129,10 @@ function SuggestionGroup({ title, players, syncingPlayer, onSync }: { title: str
             <span className="text-xs font-bold text-slate-300 truncate pr-2">{t}</span>
             <button
               onClick={() => onSync(t)}
-              disabled={syncingPlayer === t}
-              className="px-2 py-1 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 text-[8px] font-black uppercase rounded flex items-center gap-1 opacity-0 group-hover:opacity-100 disabled:opacity-100 transition-all"
+              className="px-2 py-1 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 text-[8px] font-black uppercase rounded flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all"
             >
-              {syncingPlayer === t ? <Loader2 size={10} className="animate-spin" /> : <Plus size={10} />}
-              {syncingPlayer === t ? "Syncing" : "Sync"}
+              <Plus size={10} />
+              Add
             </button>
           </li>
         ))}
