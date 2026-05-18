@@ -1,0 +1,6 @@
+{
+  "name": "PuckSage NHL GM",
+  "description": "Analyze your NHL 26 roster, identify team weaknesses, and find the perfect trade targets and role players.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

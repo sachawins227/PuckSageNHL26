@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@600;800&display=swap');
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Outfit", sans-serif;
+  
+  --color-ice: #F1F5F9;
+  --color-puck: #020617;
+  --color-rink-blue: #0EA5E9;
+  --color-sky-400: #38BDF8;
+  --color-sky-500: #0EA5E9;
+  --color-rose-500: #F43F5E;
+  --color-rose-400: #FB7185;
+  --color-amber-400: #FBBF24;
+  --color-emerald-400: #34D399;
+  --color-emerald-500: #10B981;
+}
+
+body {
+  background-color: #020617;
+  color: #F8FAFC;
+  font-family: var(--font-sans);
+}
+
+.glass {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.card-hover:hover {
+  border-color: var(--color-sky-400);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+}
+
+.glow-blue {
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+}
+
+.glow-red {
+  box-shadow: 0 0 15px rgba(244, 63, 94, 0.3);
+}
